@@ -1,0 +1,24 @@
+name: Unzip CleverMSG Files
+on: workflow_dispatch
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip and remove archive
+        run: |
+          unzip -o CleverMSG-files.zip
+          rm CleverMSG-files.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add .
+          git commit -m "Extract CleverMSG-files.zip"
+          git push
