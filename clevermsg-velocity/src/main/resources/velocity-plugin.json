@@ -1,0 +1,12 @@
+{
+  "id": "clevermsg",
+  "name": "CleverMSG",
+  "version": "3.1",
+  "description": "Secure private messaging for Velocity. Player input is never parsed as MiniMessage, blocking clickable <click:> command-injection scams. Developed by Master_Grazer.",
+  "authors": ["Master_Grazer"],
+  "main": "com.clevermsg.velocity.CleverMSGVelocityPlugin",
+  "url": "https://github.com/GrazerDev/CleverMSG",
+  "dependencies": [
+    { "id": "luckperms", "optional": true }
+  ]
+}

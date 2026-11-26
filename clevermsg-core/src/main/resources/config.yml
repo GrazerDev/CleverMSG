@@ -1,0 +1,107 @@
+# ============================================================================
+#  CleverMSG v3.1 - developed by Master_Grazer
+#  https://github.com/GrazerDev/CleverMSG
+# ============================================================================
+#  SECURE PRIVATE MESSAGING FOR VELOCITY AND PAPER/PURPUR (1.21.11)
+#
+#  SECURITY MODEL
+#  --------------
+#  MiniMessage is parsed ONLY for the strings in this file (admin-controlled)
+#  and, optionally, for LuckPerms prefixes (admin-controlled).
+#
+#  Player-typed text is NEVER parsed as MiniMessage. The <message>, <sender>
+#  and <target> placeholders are injected as unparsed (escaped) literal text,
+#  so <click>, <hover>, <insertion>, <command> and friends typed by players
+#  render as harmless characters. This is what blocks the "click a chat line
+#  to run /pay" scam.
+#
+#  Works identically on Velocity (proxy-wide /msg between servers) and on
+#  Paper/Purpur (backend-local /msg). Reload in-game with /clevermsg reload
+#  (permission: clevermsg.admin).
+# ============================================================================
+#
+#  WHAT'S NEW IN 3.1
+#  -----------------
+#   - Cool gradient formats out of the box
+#   - /msgignore <player>  personal ignore lists (persisted to ignores.json)
+#   - Per-player rate limiting (anti-spam), configurable
+#   - Built for big networks: social spy renders only when a spy is online,
+#     O(1) player lookups, permission re-checks at send time
+# ============================================================================
+
+plugin:
+  name: CleverMSG
+  version: "3.1"
+  developed-by: Master_Grazer
+  website: https://github.com/GrazerDev/CleverMSG
+
+# Which LuckPerms prefix to show (if LuckPerms is installed):
+#   legacy      - parse "&" colour codes (default, safest for classic LP setups)
+#   minimessage - parse prefixes as MiniMessage (admin-controlled, still safe
+#                 because only admins can edit LP prefix meta)
+#   none        - show the prefix completely literally
+luckperms:
+  prefix-enabled: true
+  prefix-parser: legacy
+
+settings:
+  # Let the console use /msg /r (console bypasses /msgtoggle, /msgignore and
+  # the rate limiter).
+  allow-console: true
+  # Persist /msgtoggle and /msgignore state across restarts
+  # (stored in <plugin folder>/toggles.json and ignores.json).
+  persist-toggles: true
+  # Also echo every private message to the console. Off by default.
+  console-social-spy: false
+  # Hard cap on message length. Set to 0 to disable.
+  max-message-length: 512
+  # Anti-spam: minimum milliseconds between messages per player.
+  # 0 disables the cooldown. Bypassed by clevermsg.bypass-ratelimit (default: op).
+  rate-limit-enabled: true
+  rate-limit-cooldown-ms: 750
+
+# Available placeholders in the formats below:
+#   <sender>         - name of the player who sent the message (literal)
+#   <target>         - name of the recipient (literal)
+#   <sender_prefix>  - LuckPerms prefix of the sender (as a component, or empty)
+#   <target_prefix>  - LuckPerms prefix of the recipient (as a component, or empty)
+#   <message>        - the raw message text (literal, CANNOT be markup)
+#
+# To include rank prefixes, swap <sender>/<target> for
+#   <sender_prefix><sender>   and   <target_prefix><target>
+# Example:
+#   sent: "<target_prefix><white><target></white> <dark_gray><- </dark_gray><white><message></white>"
+formats:
+  sent: "<dark_gray>[</dark_gray><gradient:#38bdf8:#818cf8><bold>me</bold></gradient><dark_gray> » </dark_gray><gradient:#7dd3fc:#a5b4fc><target></gradient><dark_gray>]</dark_gray> <white><message></white>"
+  received: "<dark_gray>[</dark_gray><gradient:#e879f9:#f472b6><bold><sender></bold></gradient><dark_gray> » </dark_gray><gradient:#f0abfc:#fbcfe8>me</gradient><dark_gray>]</dark_gray> <white><message></white>"
+  socialspy: "<dark_gray>[</dark_gray><gradient:#fda4af:#f43f5e><bold>spy</bold></gradient><dark_gray>]</dark_gray> <gradient:#fda4af:#fb7185><sender></gradient><dark_gray> » </dark_gray><gradient:#fda4af:#fb7185><target></gradient><dark_gray>:</dark_gray> <gray><message></gray>"
+
+# All messages here are admin-controlled MiniMessage and may use colours/tags.
+# Placeholders are filled in as literal text:
+#   <target>   - in target-toggled-off, target-ignoring-you, ignore-added,
+#                ignore-removed
+#   <targets>  - in ignore-list (comma-joined names)
+#   <limit>    - in message-too-long
+messages:
+  player-not-found: "<red>That player is not online.</red>"
+  cannot-message-self: "<red>You cannot message yourself.</red>"
+  target-toggled-off: "<red><target> has private messages turned off.</red>"
+  target-ignoring-you: "<red><target> is not accepting messages from you.</red>"
+  toggle-on: "<gradient:#4ade80:#16a34a><bold>MSG ON</bold></gradient> <dark_gray>|</dark_gray> <green>you will receive private messages.</green>"
+  toggle-off: "<gradient:#fbbf24:#d97706><bold>MSG OFF</bold></gradient> <dark_gray>|</dark_gray> <yellow>use <white>/msgtoggle</white> to re-enable.</yellow>"
+  no-reply-target: "<red>You have nobody to reply to yet. Use <white>/msg <player> <message></white> first.</red>"
+  reply-target-offline: "<red>That player is no longer online.</red>"
+  socialspy-on: "<gradient:#f472b6:#db2777><bold>SPY ON</bold></gradient> <dark_gray>|</dark_gray> <light_purple>you will see other players' private messages.</light_purple>"
+  socialspy-off: "<gradient:#fbbf24:#d97706><bold>SPY OFF</bold></gradient> <dark_gray>|</dark_gray> <yellow>social spy disabled.</yellow>"
+  no-permission: "<red>You do not have permission to use this command.</red>"
+  usage-msg: "<yellow>Usage: <white>/msg <player> <message></white></yellow>"
+  usage-reply: "<yellow>Usage: <white>/r <message></white></yellow>"
+  message-too-long: "<red>Your message is too long (max <limit> characters).</red>"
+  rate-limited: "<red>You are sending messages too fast - please wait a moment.</red>"
+  ignore-added: "<gradient:#4ade80:#16a34a><bold>IGNORED</bold></gradient> <dark_gray>|</dark_gray> <green>you will no longer see private messages from <white><target></white>.</green>"
+  ignore-removed: "<gradient:#4ade80:#16a34a><bold>UNIGNORED</bold></gradient> <dark_gray>|</dark_gray> <green>you will see private messages from <white><target></white> again.</green>"
+  ignore-self: "<red>You cannot ignore yourself.</red>"
+  ignore-list-empty: "<gray>You are not ignoring anyone.</gray>"
+  ignore-list: "<gray>Ignored: <white><targets></white></gray>"
+  reload-success: "<gradient:#4ade80:#16a34a><bold>RELOADED</bold></gradient> <dark_gray>|</dark_gray> <green>CleverMSG configuration reloaded.</green>"
+  reload-failure: "<red>Failed to reload config.yml - see console. Keeping previous configuration.</red>"

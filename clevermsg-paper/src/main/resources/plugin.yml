@@ -1,0 +1,72 @@
+name: CleverMSG
+version: '3.1'
+main: com.clevermsg.paper.CleverMSGPaperPlugin
+api-version: '1.21'
+author: Master_Grazer
+authors: [Master_Grazer]
+description: >-
+  Secure private messaging for Paper/Purpur. Player input is never parsed as
+  MiniMessage, blocking clickable <click:> command-injection scams.
+  Developed by Master_Grazer.
+website: https://github.com/GrazerDev/CleverMSG
+softdepend: [LuckPerms]
+
+commands:
+  msg:
+    description: Send a private message
+    usage: /msg <player> <message>
+    aliases: [tell, w, whisper, m]
+    permission: clevermsg.msg
+  cmsg:
+    description: Secure private message (mirrors /msg - test alias, bypasses other plugins claiming /msg)
+    usage: /cmsg <player> <message>
+    aliases: [ctell]
+    permission: clevermsg.msg
+  r:
+    description: Reply to your last conversation partner
+    usage: /r <message>
+    aliases: [reply]
+    permission: clevermsg.reply
+  msgtoggle:
+    description: Toggle whether you receive private messages
+    usage: /msgtoggle
+    aliases: [togglemsg, pmtoggle]
+    permission: clevermsg.msgtoggle
+  socialspy:
+    description: Toggle viewing other players' private messages
+    usage: /socialspy
+    permission: clevermsg.socialspy
+  msgignore:
+    description: Ignore/unignore a player's private messages (or list your ignores)
+    usage: /msgignore [player|list]
+    permission: clevermsg.ignore
+  clevermsg:
+    description: CleverMSG administration (/clevermsg reload)
+    usage: /clevermsg reload
+    permission: clevermsg.admin
+
+permissions:
+  clevermsg.msg:
+    description: Allows sending private messages
+    default: true
+  clevermsg.reply:
+    description: Allows replying with /r
+    default: true
+  clevermsg.msgtoggle:
+    description: Allows toggling private messages off/on
+    default: true
+  clevermsg.socialspy:
+    description: Allows toggling social spy
+    default: op
+  clevermsg.admin:
+    description: Allows /clevermsg reload
+    default: op
+  clevermsg.bypass-toggle:
+    description: Allows messaging players who toggled off
+    default: op
+  clevermsg.bypass-ratelimit:
+    description: Bypasses the /msg rate limiter
+    default: op
+  clevermsg.ignore:
+    description: Allows using /msgignore
+    default: true
