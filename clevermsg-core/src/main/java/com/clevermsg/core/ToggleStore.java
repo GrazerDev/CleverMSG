@@ -35,6 +35,10 @@ public final class ToggleStore {
             return;
         }
         try {
+            if (Files.size(file) > 1_000_000L) {
+                logger.warn("Toggle file " + file.getFileName() + " exceeds 1 MB (corrupt or planted?); starting with an empty list.");
+                return;
+            }
             String json = Files.readString(file);
             JsonArray array = JsonParser.parseString(json).getAsJsonArray();
             for (JsonElement element : array) {

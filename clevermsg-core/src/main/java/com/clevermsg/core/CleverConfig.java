@@ -75,6 +75,9 @@ public final class CleverConfig {
         if (!Files.exists(configFile)) {
             copyDefault();
         }
+        if (Files.size(configFile) > 2_000_000L) {
+            throw new IOException("config.yml exceeds 2 MB (corrupt or planted?); refusing to load it.");
+        }
         String content = Files.readString(configFile);
         Object parsed = new Yaml().load(content);
         Map<String, Object> root = parsed instanceof Map ? (Map<String, Object>) parsed : Map.of();

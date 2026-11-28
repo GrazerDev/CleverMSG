@@ -37,6 +37,10 @@ public final class IgnoreStore {
             return;
         }
         try {
+            if (Files.size(file) > 1_000_000L) {
+                logger.warn("Ignore file " + file.getFileName() + " exceeds 1 MB (corrupt or planted?); starting with empty ignore lists.");
+                return;
+            }
             String json = Files.readString(file);
             Map<String, Map<String, String>> raw = gson.fromJson(json, DISK_TYPE);
             if (raw == null) {
